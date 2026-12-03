@@ -5301,11 +5301,10 @@ async function handleRealLogin(e) {
 <!-- OVERLAY 1: MENU PHẦN THƯỞNG CỦA TÔI (PHÔI ẢNH REAL 1:1) -->
 <style>
   #overlay-rewards.rw-real-overlay {
-    background: #f5f7fa !important;
-    padding-bottom: 36px;
+    background: #f5f6f8 !important;
+    padding-bottom: 40px;
   }
 
-  /* Cụm ảnh phôi phần đầu + Thẻ Vàng */
   .rw-real-top {
     position: relative;
     width: 100%;
@@ -5320,119 +5319,109 @@ async function handleRealLogin(e) {
     pointer-events: none;
   }
 
-  /* Vùng bấm trong suốt: Nút Back (<) góc trên trái */
+  /* Vùng bấm: Nút Back (<) góc trên trái */
   .rw-real-hit-back {
     position: absolute;
-    top: 2%;
+    top: 1%;
     left: 0;
-    width: 16%;
-    height: 13%;
+    width: 18%;
+    height: 15%;
     cursor: pointer;
     z-index: 15;
   }
 
-  /* Vùng bấm trong suốt: Ruy-băng đỏ "Điểm Danh >" góc trên phải Thẻ Vàng */
+  /* Vùng bấm: Ruy-băng đỏ "Điểm Danh >" */
   .rw-real-hit-ribbon {
     position: absolute;
-    top: 31%;
+    top: 31.5%;
     right: 4.5%;
-    width: 44%;
-    height: 10%;
-    cursor: pointer;
-    z-index: 15;
-  }
-
-  /* Vùng bấm trong suốt: "Chi tiết VIP >" */
-  .rw-real-hit-vip {
-    position: absolute;
-    top: 63%;
-    right: 6%;
-    width: 30%;
+    width: 43%;
     height: 9%;
     cursor: pointer;
     z-index: 15;
   }
 
-  /* Avatar thật đè khớp đúng vòng tròn trên Thẻ Vàng */
-  .rw-real-avatar {
+  /* Vùng bấm: Icon Sao chép có sẵn trên phôi */
+  .rw-real-hit-copy {
     position: absolute;
-    top: 43.5%;
-    left: 10.6%;
-    width: 15.4%;
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid rgba(255, 255, 255, 0.65);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-    background: #fff;
-    z-index: 8;
+    top: 44.5%;
+    left: 49.5%;
+    width: 6%;
+    height: 6.5%;
+    cursor: pointer;
+    z-index: 15;
   }
 
-  /* Lớp nền vàng tiệp màu che tên + số dư cũ trên phôi và hiển thị dữ liệu thật */
-  /* (Nếu bạn đã xóa chữ cũ bằng Photoshop thì đổi background thành transparent và xóa box-shadow) */
-  .rw-real-info-mask {
+  /* Vùng bấm: Icon Làm mới số dư có sẵn trên phôi */
+  .rw-real-hit-refresh {
     position: absolute;
-    top: 43.5%;
+    top: 52.5%;
+    left: 44%;
+    width: 8%;
+    height: 7.5%;
+    cursor: pointer;
+    z-index: 15;
+  }
+
+  /* Vùng bấm: "Chi tiết VIP >" */
+  .rw-real-hit-vip {
+    position: absolute;
+    top: 63.5%;
+    right: 8%;
+    width: 28%;
+    height: 8%;
+    cursor: pointer;
+    z-index: 15;
+  }
+
+  /* Tên tài khoản nằm gọn bên trái icon Sao chép */
+  .rw-real-name-slot {
+    position: absolute;
+    top: 44.6%;
     left: 27.5%;
-    width: 48%;
-    height: 18.5%;
-    background: linear-gradient(180deg, #f6e295 0%, #f5df90 55%, #f2d984 100%);
-    box-shadow: 0 0 6px 3px #f4dd8c;
-    border-radius: 6px;
-    z-index: 8;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    padding-left: 2px;
-    line-height: 1.2;
-  }
-
-  .rw-real-name-row {
+    width: 21.8%;
+    height: 5.8%;
     display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: flex-end;
+    padding-right: 4px;
+    z-index: 10;
+    pointer-events: none;
   }
   .rw-real-name-txt {
-    font-size: 16px;
-    font-weight: 600;
-    color: #1a1a1a;
-    max-width: 140px;
+    font-size: clamp(13px, 3.8vw, 16px);
+    font-weight: 700;
+    color: #111111;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .rw-real-copy-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
+    line-height: 1;
   }
 
-  .rw-real-bal-row {
+  /* Số dư nằm gọn bên trái icon Xoay tròn */
+  .rw-real-bal-slot {
+    position: absolute;
+    top: 52.8%;
+    left: 26.8%;
+    width: 17.5%;
+    height: 6.8%;
     display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: flex-end;
+    padding-right: 3px;
+    z-index: 10;
+    pointer-events: none;
   }
   .rw-real-bal-txt {
-    font-size: 20px;
-    font-weight: 700;
-    color: #5f4b23;
-    letter-spacing: -0.2px;
+    font-size: clamp(13px, 4vw, 17.5px);
+    font-weight: 600;
+    color: #5c4924;
+    letter-spacing: -0.3px;
     white-space: nowrap;
-  }
-  .rw-real-bal-row .rw-refresh-btn {
-    width: 22px;
-    height: 22px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
+    line-height: 1;
   }
 
-  /* Lưới 2 cột cho 3 nút ảnh thật giống hệt Ảnh 2 */
+  /* Lưới 2 cột cho 3 nút ảnh thật */
   .rw-real-btn-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -5464,68 +5453,46 @@ async function handleRealLogin(e) {
 </style>
 
 <div id="overlay-rewards" class="acc-fs-overlay rw-real-overlay">
-  <!-- PHẦN TRÊN: ẢNH PHÔI + AVATAR + TÊN + SỐ DƯ ĐỘNG -->
+  <!-- PHẦN TRÊN: ẢNH PHÔI ĐẦY ĐỦ NỀN CAM + THẺ VÀNG -->
   <div class="rw-real-top">
-    <img src="/images/rw_top_phoi.png"
-         onerror="this.onerror=null;this.src='/images/rw_top_phoi.jpg'"
+    <img src="/images/rw_top_phoi.png?v=4"
+         onerror="this.onerror=null;this.src='/images/rw_top_phoi.jpg?v=4'"
          alt="Phần thưởng của tôi"
          class="rw-real-top-img">
 
-    <!-- Vùng bấm quay lại (<) -->
+    <!-- Các vùng bấm trong suốt khớp đúng icon trên ảnh -->
     <div class="rw-real-hit-back" onclick="closeAccOverlay('overlay-rewards')" title="Quay lại"></div>
-
-    <!-- Vùng bấm ruy-băng Điểm Danh > -->
     <div class="rw-real-hit-ribbon" onclick="openAccOverlay('overlay-attendance')" title="Điểm Danh"></div>
-
-    <!-- Vùng bấm Chi tiết VIP > -->
+    <div class="rw-real-hit-copy" onclick="copyUsername()" title="Sao chép tên"></div>
+    <div class="rw-real-hit-refresh" onclick="refreshOverlayBalance(this)" title="Làm mới số dư"></div>
     <div class="rw-real-hit-vip" onclick="showToast('Cấp độ hiện tại: VIP 0 (1 / 2)')" title="Chi tiết VIP"></div>
 
-    <!-- Avatar động -->
-    <img class="rw-real-avatar sync-user-avatar"
-         src="/images/avatar.png"
-         onerror="this.onerror=null;this.src='/images/avatar.png.png'"
-         alt="Avatar">
-
-    <!-- Tên tài khoản + Số dư động đè lên phôi Thẻ Vàng -->
-    <div class="rw-real-info-mask">
-      <div class="rw-real-name-row">
-        <span class="rw-real-name-txt sync-user-name">admin</span>
-        <span class="rw-real-copy-btn" onclick="copyUsername()" title="Sao chép tên">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-            <rect x="8" y="3" width="12" height="14" rx="2" fill="#1a1a1a"/>
-            <path d="M5 8v10a2 2 0 0 0 2 2h10" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </span>
-      </div>
-      <div class="rw-real-bal-row">
-        <span class="rw-real-bal-txt sync-user-balance">0K</span>
-        <div class="rw-refresh-btn" onclick="refreshOverlayBalance(this)" title="Làm mới số dư">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5f4b23" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-            <polyline points="21 3 21 9 15 9"/>
-          </svg>
-        </div>
-      </div>
+    <!-- Tên tài khoản & Số dư động (căn hít sát 2 icon trên phôi) -->
+    <div class="rw-real-name-slot">
+      <span class="rw-real-name-txt sync-user-name">admin</span>
+    </div>
+    <div class="rw-real-bal-slot">
+      <span class="rw-real-bal-txt sync-user-balance">0K</span>
     </div>
   </div>
 
-  <!-- PHẦN DƯỚI: 3 NÚT ẢNH THẬT XẾP LƯỚI 2 CỘT -->
+  <!-- PHẦN DƯỚI: 3 NÚT ẢNH THẬT -->
   <div class="rw-real-btn-grid">
     <button type="button" class="rw-real-img-btn" onclick="openAccOverlay('overlay-reward-detail')">
-      <img src="/images/rw_btn_1.png"
-           onerror="this.onerror=null;this.src='/images/rw_btn_1.jpg'"
+      <img src="/images/rw_btn_1.png?v=4"
+           onerror="this.onerror=null;this.src='/images/rw_btn_1.jpg?v=4'"
            alt="Phần thưởng">
     </button>
 
     <button type="button" class="rw-real-img-btn" onclick="openAccOverlay('overlay-attendance')">
-      <img src="/images/rw_btn_2.png"
-           onerror="this.onerror=null;this.src='/images/rw_btn_2.jpg'"
+      <img src="/images/rw_btn_2.png?v=4"
+           onerror="this.onerror=null;this.src='/images/rw_btn_2.jpg?v=4'"
            alt="Điểm Danh">
     </button>
 
     <button type="button" class="rw-real-img-btn" onclick="openAccOverlay('overlay-referral')">
-      <img src="/images/rw_btn_3.png"
-           onerror="this.onerror=null;this.src='/images/rw_btn_3.jpg'"
+      <img src="/images/rw_btn_3.png?v=4"
+           onerror="this.onerror=null;this.src='/images/rw_btn_3.jpg?v=4'"
            alt="Thưởng Giới Thiệu Bạn Bè">
     </button>
   </div>

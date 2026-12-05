@@ -6357,12 +6357,12 @@ async function handleRealLogin(e) {
          alt="Phần thưởng"
          class="rd-task-crown">
 
-    <!-- Chữ & thanh tiến độ 50.00% nằm thẳng trên nền tối -->
+    <!-- Chữ & thanh tiến độ nằm thẳng trên nền tối -->
     <div class="rd-task-header-plain">
       <div class="rd-task-heading">Hoàn thành nhiệm vụ để nhận vé</div>
       <div class="rd-task-prog-bar">
-        <div class="rd-task-prog-fill"></div>
-        <span class="rd-task-prog-pct">50.00%</span>
+        <div class="rd-task-prog-fill" id="rdTaskProgFill" style="width: 0%;"></div>
+        <span class="rd-task-prog-pct" id="rdTaskProgPct">0.00%</span>
       </div>
     </div>
 
@@ -6386,7 +6386,7 @@ async function handleRealLogin(e) {
     <div class="rd-task-subcard">
       <div class="rd-task-row">
         <div class="rd-task-label">Liên kết thẻ ngân hàng</div>
-        <button type="button" class="rd-task-btn-done" onclick="showToast('Đã hoàn thành liên kết thẻ ngân hàng')">Hoàn thành</button>
+        <button type="button" id="rdBankTaskBtn" class="rd-task-btn-share" onclick="goLinkBankCard()">Chưa</button>
       </div>
     </div>
   </div>
@@ -6457,9 +6457,117 @@ function stripCrownWhiteBg(img) {
     var c = document.querySelector('.rd-task-crown');
     if (c && c.complete) stripCrownWhiteBg(c);
   });
+	  function checkUserBankLinked() {
+    var unameEl = document.querySelector('.sync-user-name');
+    var uname = unameEl ? unameEl.textContent.trim() : '';
+
+    // 1. Kiểm tra biến user toàn cục (nếu có)
+    var gUsers = [window.currentUser, window.userData, window.loggedInUser, window.userInfo];
+    for (var i = 0; i < gUsers.length; i++) {
+      var u = gUsers[i];
+      if (u && typeof u === 'object') {
+        if (u.bankNumber || u.bankAccount || u.cardNumber || u.accountNumber || u.bank_number || u.hasBank) return true;
+        if (Array.isArray(u.banks) && u.banks.length > 0) return true;
+        if (Array.isArray(u.bankCards) && u.bankCards.length > 0) return true;
+      }
+    }
+
+    // 2. Kiểm tra dữ liệu tài khoản & thẻ ngân hàng trong localStorage
+    try {
+      for (var k = 0; k < localStorage.length; k++) {
+        var key = localStorage.key(k) || '';
+        var val = localStorage.getItem(key) || '';
+        if (!val || val === '[]' || val === '{}' || val === 'null') continue;
+
+        if (/^(currentUser|user|userInfo|loginUser|account)$/i.test(key)) {
+          try {
+            var parsedU = JSON.parse(val);
+            if (parsedU && typeof parsedU === 'object') {
+              if (parsedU.bankNumber || parsedU.bankAccount || parsedU.cardNumber || parsedU.accountNumber || parsedU.bank_number || parsedU.hasBank) return true;
+              if (Array.isArray(parsedU.banks) && parsedU.banks.length > 0) return true;
+              if (Array.isArray(parsedU.bankCards) && parsedU.bankCards.length > 0) return true;
+            }
+          } catch (e1) {}
+        }
+
+        if (/bank|card/i.test(key) && (!uname || key.indexOf(uname) !== -1 || !/admin|user_/i.test(key))) {
+          try {
+            var parsedB = JSON.parse(val);
+            if (Array.isArray(parsedB) && parsedB.length > 0) return true;
+            if (parsedB && typeof parsedB === 'object') {
+              if (uname && Array.isArray(parsedB[uname]) && parsedB[uname].length > 0) return true;
+              if (parsedB.bankNumber || parsedB.accountNumber || parsedB.cardNumber || parsedB.bankName) return true;
+            }
+          } catch (e2) {
+            if (/\d{6,}/.test(val)) return true;
+          }
+        }
+      }
+    } catch (e) {}
+
+    // 3. Kiểm tra danh sách thẻ đã render trên giao diện Thẻ ngân hàng / Rút tiền
+    var bankItems = document.querySelectorAll('.bank-card-item, .saved-bank-card, #boundBankCard, [data-bank-linked="true"]');
+    for (var b = 0; b < bankItems.length; b++) {
+      if (bankItems[b].style.display !== 'none' && bankItems[b].textContent.trim().length > 0) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  function goLinkBankCard() {
+    closeRewardTaskModal();
+    if (typeof closeAccOverlay === 'function') {
+      closeAccOverlay('overlay-reward-detail');
+      closeAccOverlay('overlay-rewards');
+    }
+    var bankOv = document.getElementById('overlay-bank') ||
+                 document.getElementById('overlay-bank-card') ||
+                 document.getElementById('overlay-cards') ||
+                 document.getElementById('overlay-withdraw');
+    if (bankOv && typeof openAccOverlay === 'function') {
+      openAccOverlay(bankOv.id);
+      return;
+    }
+    var bankBtn = document.querySelector('[onclick*="bank" i], [onclick*="card" i]');
+    if (bankBtn) {
+      bankBtn.click();
+    } else if (typeof showToast === 'function') {
+      showToast('Vui lòng vào mục Tài khoản > Thẻ ngân hàng để liên kết');
+    }
+  }
+
   function openRewardTaskModal() {
     var m = document.getElementById('rdTaskModal');
-    if (m) m.classList.add('active');
+    if (!m) return;
+
+    var linked = checkUserBankLinked();
+    var btn = document.getElementById('rdBankTaskBtn');
+    var fill = document.getElementById('rdTaskProgFill');
+    var pct = document.getElementById('rdTaskProgPct');
+
+    if (linked) {
+      if (btn) {
+        btn.textContent = 'Hoàn thành';
+        btn.className = 'rd-task-btn-done';
+        btn.onclick = function () {
+          if (typeof showToast === 'function') showToast('Đã hoàn thành liên kết thẻ ngân hàng');
+        };
+      }
+      if (fill) fill.style.width = '50%';
+      if (pct) pct.textContent = '50.00%';
+    } else {
+      if (btn) {
+        btn.textContent = 'Chưa';
+        btn.className = 'rd-task-btn-share';
+        btn.onclick = goLinkBankCard;
+      }
+      if (fill) fill.style.width = '0%';
+      if (pct) pct.textContent = '0.00%';
+    }
+
+    m.classList.add('active');
   }
   function closeRewardTaskModal() {
     var m = document.getElementById('rdTaskModal');

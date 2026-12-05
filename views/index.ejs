@@ -5352,15 +5352,15 @@ async function handleRealLogin(e) {
     z-index: 15;
   }
 
-  /* Cụm Tên + Số dư + Icon bám sát đuôi chữ như web real */
+  /* Khối Tên + Icon Copy & Số dư + Icon Xoay bám sát Avatar như web real */
   .rw-real-info-box {
     position: absolute;
     top: 44.5%;
-    left: 27.6%;
+    left: 28.2%;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: 5px;
     z-index: 12;
     line-height: 1.1;
   }
@@ -5371,11 +5371,11 @@ async function handleRealLogin(e) {
     gap: 6px;
   }
   .rw-real-name-txt {
-    font-size: 16px;
+    font-size: clamp(15px, 4.2vw, 17px);
     font-weight: 700;
-    color: #111111;
+    color: #161616;
     white-space: nowrap;
-    letter-spacing: -0.1px;
+    letter-spacing: -0.2px;
   }
   .rw-real-copy-btn {
     display: inline-flex;
@@ -5394,11 +5394,11 @@ async function handleRealLogin(e) {
     gap: 5px;
   }
   .rw-real-bal-txt {
-    font-size: 20px;
+    font-size: clamp(19px, 5.4vw, 22px);
     font-weight: 600;
     color: #5c4924;
     white-space: nowrap;
-    letter-spacing: -0.2px;
+    letter-spacing: -0.3px;
   }
   .rw-real-bal-row .rw-refresh-btn {
     display: inline-flex;
@@ -5406,6 +5406,7 @@ async function handleRealLogin(e) {
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
+    transition: transform 0.35s ease;
   }
 
   /* Lưới 2 cột cho 3 nút ảnh thật */
@@ -5442,8 +5443,8 @@ async function handleRealLogin(e) {
 <div id="overlay-rewards" class="acc-fs-overlay rw-real-overlay">
   <!-- PHẦN TRÊN: ẢNH PHÔI ĐẦY ĐỦ NỀN CAM + THẺ VÀNG -->
   <div class="rw-real-top">
-    <img src="/images/rw_top_phoi.png?v=5"
-         onerror="this.onerror=null;this.src='/images/rw_top_phoi.jpg?v=5'"
+    <img src="/images/rw_top_phoi.png?v=6"
+         onerror="this.onerror=null;this.src='/images/rw_top_phoi.jpg?v=6'"
          alt="Phần thưởng của tôi"
          class="rw-real-top-img">
 
@@ -5452,23 +5453,23 @@ async function handleRealLogin(e) {
     <div class="rw-real-hit-ribbon" onclick="openAccOverlay('overlay-attendance')" title="Điểm Danh"></div>
     <div class="rw-real-hit-vip" onclick="showToast('Cấp độ hiện tại: VIP 0 (1 / 2)')" title="Chi tiết VIP"></div>
 
-    <!-- Tên + Icon Copy & Số dư + Icon Xoay tự bám sát đuôi chữ -->
+    <!-- Tên + Icon Copy & Số dư + Icon Xoay bám sát Avatar và đuôi chữ -->
     <div class="rw-real-info-box">
       <div class="rw-real-name-row">
         <span class="rw-real-name-txt sync-user-name">admin</span>
         <span class="rw-real-copy-btn" onclick="copyUsername()" title="Sao chép tên">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <rect x="8" y="3" width="12" height="14" rx="2" fill="#111111"/>
-            <path d="M5 8v10a2 2 0 0 0 2 2h10" stroke="#111111" stroke-width="2.2" stroke-linecap="round"/>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <rect x="8" y="3" width="12" height="14" rx="2" fill="#161616"/>
+            <path d="M5 8v10a2 2 0 0 0 2 2h10" stroke="#161616" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
       </div>
       <div class="rw-real-bal-row">
         <span class="rw-real-bal-txt sync-user-balance">0K</span>
         <div class="rw-refresh-btn" onclick="refreshOverlayBalance(this)" title="Làm mới số dư">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5c4924" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-            <polyline points="21 3 21 9 15 9"/>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+            <path d="M20.2 13.5A8.5 8.5 0 1 1 18.4 6.2" stroke="#5c4924" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M20.5 3.5V8.2H15.8" stroke="#5c4924" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
       </div>
@@ -5478,20 +5479,20 @@ async function handleRealLogin(e) {
   <!-- PHẦN DƯỚI: 3 NÚT ẢNH THẬT -->
   <div class="rw-real-btn-grid">
     <button type="button" class="rw-real-img-btn" onclick="openAccOverlay('overlay-reward-detail')">
-      <img src="/images/rw_btn_1.png?v=5"
-           onerror="this.onerror=null;this.src='/images/rw_btn_1.jpg?v=5'"
+      <img src="/images/rw_btn_1.png?v=6"
+           onerror="this.onerror=null;this.src='/images/rw_btn_1.jpg?v=6'"
            alt="Phần thưởng">
     </button>
 
     <button type="button" class="rw-real-img-btn" onclick="openAccOverlay('overlay-attendance')">
-      <img src="/images/rw_btn_2.png?v=5"
-           onerror="this.onerror=null;this.src='/images/rw_btn_2.jpg?v=5'"
+      <img src="/images/rw_btn_2.png?v=6"
+           onerror="this.onerror=null;this.src='/images/rw_btn_2.jpg?v=6'"
            alt="Điểm Danh">
     </button>
 
     <button type="button" class="rw-real-img-btn" onclick="openAccOverlay('overlay-referral')">
-      <img src="/images/rw_btn_3.png?v=5"
-           onerror="this.onerror=null;this.src='/images/rw_btn_3.jpg?v=5'"
+      <img src="/images/rw_btn_3.png?v=6"
+           onerror="this.onerror=null;this.src='/images/rw_btn_3.jpg?v=6'"
            alt="Thưởng Giới Thiệu Bạn Bè">
     </button>
   </div>

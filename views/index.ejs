@@ -5498,112 +5498,876 @@ async function handleRealLogin(e) {
   </div>
 </div>
 
-<!-- OVERLAY 2: DANH SÁCH VOUCHER CHI TIẾT (LƯỢN SÓNG) -->
-<div id="overlay-reward-detail" class="acc-fs-overlay dark-bg">
-  <div class="acc-header dark">
-    <div class="btn-back" onclick="closeAccOverlay('overlay-reward-detail')">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-    </div>
-    <div class="title">Phần thưởng</div>
-    <div style="width:32px"></div>
-  </div>
-  
-  <div class="rw-wave-header">
-    <div class="rw-wave-user">
-      <img class="avt sync-user-avatar" src="/images/avatar.png" onerror="this.onerror=null;this.src='/images/avatar.png.png'" alt="Avatar">
-      <div class="info">
-        <h3 class="sync-user-name">admin</h3>
-        <h2 class="sync-user-balance">0K</h2>
-      </div>
+<!-- OVERLAY 2: DANH SÁCH VOUCHER CHI TIẾT + POPUP NHIỆM VỤ (1:1 REAL) -->
+<style>
+  #overlay-reward-detail.rd-real-page {
+    background: #f2f3f5 !important;
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+    overflow: hidden;
+  }
+
+  /* Banner đầu trang dùng ảnh phôi real */
+  .rd-real-header {
+    position: relative;
+    width: 100%;
+    line-height: 0;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .rd-real-header-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Vùng bấm Back (<) góc trên trái */
+  .rd-real-hit-back {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 18%;
+    height: 24%;
+    cursor: pointer;
+    z-index: 15;
+  }
+
+  /* Vùng bấm icon Vé góc trên phải */
+  .rd-real-hit-ticket {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 18%;
+    height: 24%;
+    cursor: pointer;
+    z-index: 15;
+  }
+
+  /* Tên tài khoản & Số dư động đè khớp lên banner xanh */
+  .rd-real-user-info {
+    position: absolute;
+    top: 34%;
+    left: 31.8%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    z-index: 12;
+    line-height: 1.1;
+    pointer-events: none;
+  }
+  .rd-real-uname {
+    font-size: clamp(15px, 4vw, 17px);
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 80, 150, 0.25);
+    white-space: nowrap;
+  }
+  .rd-real-ubal {
+    font-size: clamp(20px, 5.6vw, 24px);
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 80, 150, 0.25);
+    white-space: nowrap;
+  }
+
+  /* Danh sách 13 thẻ voucher cuộn mượt */
+  .rd-real-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 12px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .rd-real-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Card voucher chuẩn form Ảnh 2-3-4 */
+  .rd-vcard {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    border-radius: 10px;
+    overflow: hidden;
+    min-height: 108px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    flex-shrink: 0;
+  }
+
+  /* Nền gradient hồng cho thẻ 1 & xanh lá nhạt có bóng tròn cho 12 thẻ sau */
+  .rd-vcard.is-pink {
+    background: linear-gradient(90deg, #ffd6ed 0%, #ffeaf6 55%, #fff5fb 100%);
+  }
+  .rd-vcard.is-green {
+    background: linear-gradient(90deg, #d8f6be 0%, #e7f9d7 55%, #f3fcee 100%);
+  }
+  .rd-vcard.is-green::before,
+  .rd-vcard.is-green::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .rd-vcard.is-green::before {
+    width: 44px;
+    height: 44px;
+    top: -12px;
+    left: 24%;
+    background: rgba(124, 214, 56, 0.14);
+  }
+  .rd-vcard.is-green::after {
+    width: 24px;
+    height: 24px;
+    bottom: 8px;
+    right: 28%;
+    border: 4px solid rgba(124, 214, 56, 0.18);
+  }
+
+  /* Phần nội dung bên trái + giữa */
+  .rd-vcard-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 8px 11px 10px;
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Ô tem màu hồng / xanh lá bên trái */
+  .rd-vbadge {
+    width: 96px;
+    min-height: 82px;
+    border-radius: 10px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #ffffff;
+    flex-shrink: 0;
+    line-height: 1.25;
+  }
+  .rd-vcard.is-pink .rd-vbadge {
+    background: linear-gradient(180deg, #ff5ec4 0%, #ff47b8 100%);
+  }
+  .rd-vcard.is-green .rd-vbadge {
+    background: linear-gradient(180deg, #52cf1a 0%, #45bd12 100%);
+  }
+  .rd-vbadge-top {
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.95;
+  }
+  .rd-vbadge-mid {
+    font-size: 12.5px;
+    font-weight: 700;
+    margin: 3px 0;
+  }
+  .rd-vbadge-date {
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.95;
+  }
+
+  /* Thông tin chữ ở giữa */
+  .rd-vinfo {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  .rd-vtitle {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #2b3329;
+    line-height: 1.28;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .rd-vsub-label {
+    font-size: 11.5px;
+    color: #5e665c;
+    line-height: 1.2;
+  }
+  .rd-vsub-val {
+    font-size: 11.5px;
+    color: #4a5248;
+    line-height: 1.25;
+  }
+  .rd-vdesc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: #6b7280;
+    cursor: pointer;
+    width: fit-content;
+  }
+  .rd-vdesc-icon {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #6b7280;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Cột Time + Nút Nhận bên phải */
+  .rd-vcard-right {
+    width: 92px;
+    background: rgba(248, 249, 250, 0.92);
+    border-left: 1.5px dashed #d5d9df;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .rd-vtime-lbl {
+    font-size: 11px;
+    color: #8c939d;
+    line-height: 1;
+  }
+  .rd-vtime-days {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #4b5563;
+    line-height: 1.1;
+  }
+  .rd-vtime-days b {
+    font-size: 19px;
+    font-weight: 800;
+    color: #374151;
+  }
+  .rd-vtime-clock {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #4b5563;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .rd-vclaim-btn {
+    width: 74px;
+    height: 28px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #52cf1a 0%, #44bc11 100%);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(68, 188, 17, 0.28);
+    transition: transform 0.1s ease;
+  }
+  .rd-vclaim-btn:active {
+    transform: scale(0.94);
+  }
+
+  /* ================= POPUP NHIỆM VỤ GIỐNG 100% ẢNH 5 ================= */
+  .rd-task-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.68);
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    animation: rdFadeIn 0.18s ease;
+  }
+  .rd-task-backdrop.active {
+    display: flex;
+  }
+  @keyframes rdFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .rd-task-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 350px;
+    margin-top: -24px;
+  }
+
+  /* Nút (X) góc trên phải ngoài khung */
+  .rd-task-close {
+    position: absolute;
+    top: -46px;
+    right: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    background: transparent;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    padding: 0;
+  }
+  .rd-task-close:active {
+    opacity: 0.7;
+  }
+
+  /* Ảnh Vương miện + Ruy-băng đỏ "Phần thưởng" */
+  .rd-task-crown {
+    position: relative;
+    width: 68%;
+    max-width: 235px;
+    margin: 0 auto -22px;
+    display: block;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  /* Khung kính tối màu xám giống Ảnh 5 */
+  .rd-task-box {
+    background: rgba(102, 102, 102, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 28px 16px 18px;
+    text-align: center;
+    color: #ffffff;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+  .rd-task-heading {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: #ffffff;
+    margin-bottom: 12px;
+  }
+
+  /* Thanh tiến độ 50.00% */
+  .rd-task-prog-bar {
+    position: relative;
+    width: 100%;
+    height: 18px;
+    background: #3d3d3d;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .rd-task-prog-fill {
+    width: 50%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffd24c 0%, #f59e0b 100%);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  }
+  .rd-task-prog-pct {
+    position: absolute;
+    right: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  /* Thẻ nhiệm vụ con bên dưới */
+  .rd-task-subcard {
+    margin-top: 10px;
+    background: rgba(112, 112, 112, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 13px 14px;
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+  .rd-task-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rd-task-label {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #ffffff;
+  }
+  .rd-task-label span {
+    color: #facc15;
+    font-weight: 700;
+  }
+
+  .rd-task-btn-share {
+    min-width: 82px;
+    height: 30px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffc23d 0%, #f59216 100%);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(245, 146, 22, 0.4);
+  }
+  .rd-task-btn-done {
+    min-width: 92px;
+    height: 30px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: #3b3b3b;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .rd-task-btn-share:active,
+  .rd-task-btn-done:active {
+    transform: scale(0.95);
+  }
+
+  .rd-task-slider-wrap {
+    margin-top: 8px;
+  }
+  .rd-task-slider-top {
+    text-align: right;
+    font-size: 12px;
+    color: #f3f4f6;
+    margin-bottom: 3px;
+    padding-right: 4px;
+  }
+  .rd-task-slider-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #3b3b3b;
+  }
+  .rd-task-slider-nums {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #f3f4f6;
+    margin-top: 4px;
+    padding: 0 2px;
+  }
+</style>
+
+<div id="overlay-reward-detail" class="acc-fs-overlay rd-real-page">
+  <!-- PHẦN ĐẦU: BANNER ẢNH PHÔI REAL -->
+  <div class="rd-real-header">
+    <img src="/images/rd_top_banner.png?v=1"
+         onerror="this.onerror=null;this.src='/images/rd_top_banner.jpg?v=1'"
+         alt="Phần thưởng"
+         class="rd-real-header-img">
+
+    <!-- Vùng bấm Back (<) & icon Vé góc phải -->
+    <div class="rd-real-hit-back" onclick="closeAccOverlay('overlay-reward-detail')" title="Quay lại"></div>
+    <div class="rd-real-hit-ticket" onclick="showToast('Lịch sử nhận thưởng: Chưa có vé đã nhận')" title="Lịch sử vé"></div>
+
+    <!-- Tên & Số dư động đè lên nền xanh -->
+    <div class="rd-real-user-info">
+      <div class="rd-real-uname sync-user-name">admin</div>
+      <div class="rd-real-ubal sync-user-balance">0K</div>
     </div>
   </div>
 
-  <div class="rw-voucher-list">
-    <div class="voucher-card pink">
-      <div class="v-left">
-        <div class="v-type">Voucher</div>
-        <div class="v-name">Mưa Lì Xì</div>
-        <div class="v-date">2026.11.29</div>
+  <!-- DANH SÁCH ĐỦ 13 THẺ VOUCHER GIỐNG 100% ẢNH 2-3-4 -->
+  <div class="rd-real-list" id="rdVoucherList">
+    <!-- 1. Thẻ Hồng Mưa Lì Xì -->
+    <div class="rd-vcard is-pink">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Mưa Lì Xì</div>
+          <div class="rd-vbadge-date">2026.12.29</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">MƯA LÌ XÌ - GIỚI THIỆU BẠN</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">MƯA LÌ XÌ - GIỚI THIỆU BẠN</div>
+          <div class="rd-vdesc-btn" onclick="showToast('Mời bạn bè hợp lệ để nhận lì xì miễn phí')">
+            <span>Sự miêu tả</span>
+            <span class="rd-vdesc-icon">i</span>
+          </div>
+        </div>
       </div>
-      <div class="v-mid">
-        <h4>MƯA LÌ XÌ - GIỚI THIỆU BẠN</h4>
-        <p>Phần thưởng :<br>MƯA LÌ XÌ - GIỚI THIỆU BẠN</p>
-        <span class="v-desc-btn">Sự miêu tả ❯</span>
-      </div>
-      <div class="v-right">
-        <div class="time-lbl">Time</div>
-        <div class="time-val">13<span>Ngày</span></div>
-        <div class="time-sub">19:51:14</div>
-        <button class="btn-receive" onclick="openModalTasks()">Nhận</button>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>24</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="76189">21:09:49</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
       </div>
     </div>
 
-    <div class="voucher-card green">
-      <div class="v-left">
-        <div class="v-type">Voucher</div>
-        <div class="v-name">Phiếu quay miễn phí</div>
-        <div class="v-date">2026.11.30</div>
+    <!-- 2. PP01 - T12 -->
+    <div class="rd-vcard is-green">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Phiếu quay miễn phí</div>
+          <div class="rd-vbadge-date">2026.12.31</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">VÒNG QUAY MIỄN PHÍ NỔ HŨ PP01 -...</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">VÒNG QUAY MIỄN PHÍ NỔ HŨ PP01 - T12</div>
+        </div>
       </div>
-      <div class="v-mid">
-        <h4>VÒNG QUAY MIỄN PHÍ SĂN HŨ FC01 - ...</h4>
-        <p>Phần thưởng :<br>VÒNG QUAY MIỄN PHÍ SĂN HŨ FC01 - T11</p>
-      </div>
-      <div class="v-right">
-        <div class="time-lbl">Time</div>
-        <div class="time-val">15<span>Ngày</span></div>
-        <div class="time-sub">00:59:52</div>
-        <button class="btn-receive" onclick="openModalTasks()">Nhận</button>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>26</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="82149">22:49:09</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
       </div>
     </div>
-    
-    <div class="voucher-card green">
-      <div class="v-left">
-        <div class="v-type">Voucher</div>
-        <div class="v-name">Phiếu quay miễn phí</div>
-        <div class="v-date">2026.11.30</div>
+
+    <!-- 3. JILI01 - T12 -->
+    <div class="rd-vcard is-green">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Phiếu quay miễn phí</div>
+          <div class="rd-vbadge-date">2026.12.31</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">VÒNG QUAY MIỄN PHÍ NỔ HŨ JILI01 -...</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">VÒNG QUAY MIỄN PHÍ NỔ HŨ JILI01 - T12</div>
+        </div>
       </div>
-      <div class="v-mid">
-        <h4>VÒNG QUAY MIỄN PHÍ NỔ HŨ JDB01 - ...</h4>
-        <p>Phần thưởng :<br>VÒNG QUAY MIỄN PHÍ NỔ HŨ JDB01 - T11</p>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>26</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="82149">22:49:09</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
       </div>
-      <div class="v-right">
-        <div class="time-lbl">Time</div>
-        <div class="time-val">15<span>Ngày</span></div>
-        <div class="time-sub">00:59:52</div>
-        <button class="btn-receive" onclick="openModalTasks()">Nhận</button>
+    </div>
+
+    <!-- 4. FC01 - T12 -->
+    <div class="rd-vcard is-green">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Phiếu quay miễn phí</div>
+          <div class="rd-vbadge-date">2026.12.31</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">VÒNG QUAY MIỄN PHÍ SĂN HŨ FC01 -...</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">VÒNG QUAY MIỄN PHÍ SĂN HŨ FC01 - T12</div>
+        </div>
+      </div>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>26</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="82143">22:49:03</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
+      </div>
+    </div>
+
+    <!-- 5. JDB01 - T12 -->
+    <div class="rd-vcard is-green">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Phiếu quay miễn phí</div>
+          <div class="rd-vbadge-date">2026.12.31</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">VÒNG QUAY MIỄN PHÍ NỔ HŨ JDB01 -...</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">VÒNG QUAY MIỄN PHÍ NỔ HŨ JDB01 - T12</div>
+        </div>
+      </div>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>26</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="82143">22:49:03</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
+      </div>
+    </div>
+
+    <!-- 6. MG01 - T12 -->
+    <div class="rd-vcard is-green">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Phiếu quay miễn phí</div>
+          <div class="rd-vbadge-date">2026.12.31</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">VÒNG QUAY MIỄN PHÍ NỔ HŨ MG01 -...</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">VÒNG QUAY MIỄN PHÍ NỔ HŨ MG01 - T12</div>
+        </div>
+      </div>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>26</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="82143">22:49:03</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
+      </div>
+    </div>
+
+    <!-- 7. PG01 - T12 -->
+    <div class="rd-vcard is-green">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Phiếu quay miễn phí</div>
+          <div class="rd-vbadge-date">2026.12.31</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">VÒNG QUAY MIỄN PHÍ NỔ HŨ PG01 -...</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">VÒNG QUAY MIỄN PHÍ NỔ HŨ PG01 - T12</div>
+        </div>
+      </div>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>26</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="82143">22:49:03</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
+      </div>
+    </div>
+
+    <!-- 8. PG_GTB - T12 -->
+    <div class="rd-vcard is-green">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Phiếu quay miễn phí</div>
+          <div class="rd-vbadge-date">2026.12.31</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">VÒNG QUAY MIỄN PHÍ NỔ HŨ PG_GTB...</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">VÒNG QUAY MIỄN PHÍ NỔ HŨ PG_GTB - T12</div>
+        </div>
+      </div>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>26</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="82143">22:49:03</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
+      </div>
+    </div>
+
+    <!-- 9. PP_GTB - T12 -->
+    <div class="rd-vcard is-green">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Phiếu quay miễn phí</div>
+          <div class="rd-vbadge-date">2026.12.31</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">VÒNG QUAY MIỄN PHÍ NỔ HŨ PP_GTB...</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">VÒNG QUAY MIỄN PHÍ NỔ HŨ PP_GTB - T12</div>
+        </div>
+      </div>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>26</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="82141">22:49:01</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
+      </div>
+    </div>
+
+    <!-- 10. JILI_GTB - T12 -->
+    <div class="rd-vcard is-green">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Phiếu quay miễn phí</div>
+          <div class="rd-vbadge-date">2026.12.31</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">VÒNG QUAY MIỄN PHÍ NỔ HŨ JILI_GT...</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">VÒNG QUAY MIỄN PHÍ NỔ HŨ JILI_GTB - T12</div>
+        </div>
+      </div>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>26</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="82141">22:49:01</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
+      </div>
+    </div>
+
+    <!-- 11. FC_GTB - T12 -->
+    <div class="rd-vcard is-green">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Phiếu quay miễn phí</div>
+          <div class="rd-vbadge-date">2026.12.31</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">VÒNG QUAY MIỄN PHÍ SĂN HŨ FC_GT...</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">VÒNG QUAY MIỄN PHÍ SĂN HŨ FC_GTB - T12</div>
+        </div>
+      </div>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>26</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="82141">22:49:01</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
+      </div>
+    </div>
+
+    <!-- 12. JDB_GTB - T12 -->
+    <div class="rd-vcard is-green">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Phiếu quay miễn phí</div>
+          <div class="rd-vbadge-date">2026.12.31</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">VÒNG QUAY MIỄN PHÍ NỔ HŨ JDB_GT...</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">VÒNG QUAY MIỄN PHÍ NỔ HŨ JDB_GTB - T12</div>
+        </div>
+      </div>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>26</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="82141">22:49:01</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
+      </div>
+    </div>
+
+    <!-- 13. MG_GTB - T12 -->
+    <div class="rd-vcard is-green">
+      <div class="rd-vcard-main">
+        <div class="rd-vbadge">
+          <div class="rd-vbadge-top">Voucher</div>
+          <div class="rd-vbadge-mid">Phiếu quay miễn phí</div>
+          <div class="rd-vbadge-date">2026.12.31</div>
+        </div>
+        <div class="rd-vinfo">
+          <div class="rd-vtitle">VÒNG QUAY MIỄN PHÍ NỔ HŨ MG_GT...</div>
+          <div class="rd-vsub-label">Phần thưởng :</div>
+          <div class="rd-vsub-val">VÒNG QUAY MIỄN PHÍ NỔ HŨ MG_GTB - T12</div>
+        </div>
+      </div>
+      <div class="rd-vcard-right">
+        <div class="rd-vtime-lbl">Time</div>
+        <div class="rd-vtime-days"><b>26</b>Ngày</div>
+        <div class="rd-vtime-clock" data-sec="82141">22:49:01</div>
+        <button type="button" class="rd-vclaim-btn" onclick="openRewardTaskModal()">Nhận</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- POPUP NHIỆM VỤ NHẬN VÉ -->
-<div id="modal-reward-tasks">
-  <div class="task-box">
-    <div class="btn-close-modal" onclick="closeModalTasks()">✕</div>
-    <div class="task-box-header">
-      <h3>Hoàn thành nhiệm vụ để nhận vé</h3>
-      <div class="t-progress-bg"><div class="t-progress-fill"></div></div>
-      <div class="t-progress-txt">0.00%</div>
-    </div>
-    <div class="task-list">
-      <div class="task-item">
-        <h4>Liên kết thẻ ngân hàng</h4>
-        <button class="btn-task" onclick="showToast('Chuyển đến trang liên kết ngân hàng')">Liên kết</button>
+<!-- POPUP NHIỆM VỤ KHI BẤM "NHẬN" (GIỐNG 100% ẢNH 5) -->
+<div id="rdTaskModal" class="rd-task-backdrop" onclick="if(event.target===this) closeRewardTaskModal()">
+  <div class="rd-task-wrap">
+    <!-- Nút (X) góc trên phải -->
+    <button type="button" class="rd-task-close" onclick="closeRewardTaskModal()" title="Đóng">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round">
+        <path d="M18 6L6 18M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <!-- Vương miện vàng + Ruy-băng đỏ "Phần thưởng" -->
+    <img src="/images/rd_popup_crown.png?v=1"
+         onerror="this.onerror=null;this.src='/images/rd_popup_crown.jpg?v=1'"
+         alt="Phần thưởng"
+         class="rd-task-crown">
+
+    <!-- Khung tiến độ 50.00% -->
+    <div class="rd-task-box">
+      <div class="rd-task-heading">Hoàn thành nhiệm vụ để nhận vé</div>
+      <div class="rd-task-prog-bar">
+        <div class="rd-task-prog-fill"></div>
+        <span class="rd-task-prog-pct">50.00%</span>
       </div>
-      <div class="task-item col">
-        <div class="task-item-top">
-          <h4>Mời bạn bè của bạn ≥ 1</h4>
-          <button class="btn-task" onclick="closeModalTasks(); openAccOverlay('overlay-referral');">Chia sẻ</button>
+    </div>
+
+    <!-- Nhiệm vụ 1: Mời bạn bè -->
+    <div class="rd-task-subcard">
+      <div class="rd-task-row">
+        <div class="rd-task-label">Mời bạn bè của bạn <span>≥ 1</span></div>
+        <button type="button" class="rd-task-btn-share" onclick="closeRewardTaskModal(); openAccOverlay('overlay-referral');">Chia sẻ</button>
+      </div>
+      <div class="rd-task-slider-wrap">
+        <div class="rd-task-slider-top">0</div>
+        <div class="rd-task-slider-track"></div>
+        <div class="rd-task-slider-nums">
+          <span>0</span>
+          <span>1</span>
         </div>
-        <div class="task-mini-progress">
-          <span class="task-mini-num">0</span>
-          <div class="task-mini-bar"><div class="task-mini-fill"></div></div>
-          <span class="task-mini-num">1</span>
-        </div>
+      </div>
+    </div>
+
+    <!-- Nhiệm vụ 2: Liên kết thẻ ngân hàng -->
+    <div class="rd-task-subcard">
+      <div class="rd-task-row">
+        <div class="rd-task-label">Liên kết thẻ ngân hàng</div>
+        <button type="button" class="rd-task-btn-done" onclick="showToast('Đã hoàn thành liên kết thẻ ngân hàng')">Hoàn thành</button>
       </div>
     </div>
   </div>
 </div>
+
+<script>
+  function openRewardTaskModal() {
+    var m = document.getElementById('rdTaskModal');
+    if (m) m.classList.add('active');
+  }
+  function closeRewardTaskModal() {
+    var m = document.getElementById('rdTaskModal');
+    if (m) m.classList.remove('active');
+  }
+
+  /* Đếm ngược thời gian thực cho toàn bộ 13 thẻ voucher */
+  (function initRewardCountdowns() {
+    if (window._rdTimerStarted) return;
+    window._rdTimerStarted = true;
+    setInterval(function () {
+      var clocks = document.querySelectorAll('#rdVoucherList .rd-vtime-clock');
+      clocks.forEach(function (el) {
+        var s = parseInt(el.getAttribute('data-sec') || '0', 10);
+        if (s > 0) {
+          s -= 1;
+          el.setAttribute('data-sec', s);
+          var hh = String(Math.floor(s / 3600)).padStart(2, '0');
+          var mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+          var ss = String(s % 60).padStart(2, '0');
+          el.textContent = hh + ':' + mm + ':' + ss;
+        }
+      });
+    }, 1000);
+  })();
+</script>
 
 <!-- OVERLAY 3: ĐIỂM DANH -->
 <div id="overlay-attendance" class="acc-fs-overlay">

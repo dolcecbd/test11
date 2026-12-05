@@ -5507,6 +5507,51 @@ async function handleRealLogin(e) {
     padding: 0 !important;
     overflow: hidden;
   }
+  /* Thanh tiêu đề đen trên cùng giống 100% Ảnh 2 */
+  .rd-real-topbar {
+    position: relative;
+    width: 100%;
+    height: 46px;
+    background: #1c1c1e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    user-select: none;
+    z-index: 20;
+  }
+  .rd-real-topbar-back {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 48px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .rd-real-topbar-back:active,
+  .rd-real-topbar-ticket:active {
+    opacity: 0.6;
+  }
+  .rd-real-topbar-title {
+    font-size: 17px;
+    font-weight: 500;
+    color: #f5f5f7;
+    letter-spacing: 0.1px;
+  }
+  .rd-real-topbar-ticket {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 48px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
 
   /* Banner đầu trang dùng ảnh phôi real */
   .rd-real-header {
@@ -5548,7 +5593,7 @@ async function handleRealLogin(e) {
   /* Tên tài khoản & Số dư động đè khớp lên banner xanh */
   .rd-real-user-info {
     position: absolute;
-    top: 34%;
+    top: 26%;
     left: 31.8%;
     display: flex;
     flex-direction: column;
@@ -5976,6 +6021,22 @@ async function handleRealLogin(e) {
 
 <div id="overlay-reward-detail" class="acc-fs-overlay rd-real-page">
   <!-- PHẦN ĐẦU: BANNER ẢNH PHÔI REAL -->
+  <!-- THANH TIÊU ĐỀ ĐEN: NÚT THOÁT (<) + PHẦN THƯỞNG + ICON VÉ -->
+  <div class="rd-real-topbar">
+    <div class="rd-real-topbar-back" onclick="closeAccOverlay('overlay-reward-detail')" title="Quay lại">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </div>
+
+    <div class="rd-real-topbar-title">Phần thưởng</div>
+
+    <div class="rd-real-topbar-ticket" onclick="showToast('Lịch sử nhận thưởng: Chưa có vé đã nhận')" title="Lịch sử vé">
+      <svg width="22" height="16" viewBox="0 0 24 18" fill="none">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M2 1C0.89543 1 0 1.89543 0 3V6.2C1.5464 6.2 2.8 7.4536 2.8 9C2.8 10.5464 1.5464 11.8 0 11.8V15C0 16.1046 0.89543 17 2 17H22C23.1046 17 24 16.1046 24 15V11.8C22.4536 11.8 21.2 10.5464 21.2 9C21.2 7.4536 22.4536 6.2 24 6.2V3C24 1.89543 23.1046 1 22 1H2ZM7 4.5H13.5V13.5H7V4.5ZM8.5 6V12H12V6H8.5ZM16.5 5.2H18V7.2H16.5V5.2ZM16.5 8.2H18V10.2H16.5V8.2ZM16.5 11.2H18V13.2H16.5V11.2Z" fill="#ffffff"/>
+      </svg>
+    </div>
+  </div>
   <div class="rd-real-header">
     <img src="/images/rd_top_banner.png?v=1"
          onerror="this.onerror=null;this.src='/images/rd_top_banner.jpg?v=1'"
